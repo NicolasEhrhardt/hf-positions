@@ -158,6 +158,9 @@ def main(argv: list[str] | None = None) -> int:
 
     total_errors = 0
     for cfg in selected:
+        if not cfg.sheet_id:
+            print(f"[{cfg.ticker.upper()}] No legacy Google Sheet configured, skipping backfill.")
+            continue
         written, skipped, errors = backfill_ticker(
             cfg,
             gc=gc,

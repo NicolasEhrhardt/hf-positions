@@ -9,7 +9,7 @@ from pathlib import Path
 class TickerConfig:
     ticker: str
     csv_url: str
-    sheet_id: str
+    sheet_id: str | None = None
 
 
 TICKERS: tuple[TickerConfig, ...] = (
@@ -22,6 +22,14 @@ TICKERS: tuple[TickerConfig, ...] = (
         ticker="hfeq",
         csv_url="https://unlimitedetfs.com/wp-content/uploads/data/TidalFG_Holdings_HFEQ.csv",
         sheet_id="11cnEliJDlETvYHXE2UKCo4CbzGbZPT8jjGGxF53H3e0",
+    ),
+    TickerConfig(
+        ticker="hfnd",
+        csv_url="https://unlimitedetfs.com/wp-content/uploads/data/TidalFG_Holdings_HFND.csv",
+    ),
+    TickerConfig(
+        ticker="hfmf",
+        csv_url="https://unlimitedetfs.com/wp-content/uploads/data/TidalFG_Holdings_HFMF.csv",
     ),
 )
 

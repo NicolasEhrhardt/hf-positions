@@ -413,6 +413,14 @@
   }
 
   function renderMovers(payload) {
+    if (payload.dates.length < 2) {
+      $("movers-subtitle").textContent = "Awaiting next trading day";
+      $("movers-list").innerHTML =
+        `<div class="empty-state">Need at least 2 trading days to compute movers — daily history will populate automatically.</div>`;
+      $("movers-expand").classList.add("hidden");
+      return;
+    }
+
     const latestIdx = payload.dates.length - 1;
     const prevIdx = Math.max(0, latestIdx - state.lookback);
     const latestDate = payload.dates[latestIdx];
