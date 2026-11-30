@@ -1,0 +1,42 @@
+name: V2 Daily Holdings Ingest
+
+on:
+  schedule:
+    # 01:00 UTC daily (after US market close / issuer CSV refresh)
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v2-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Fetch daily holdings into Parquet partitions
+        run: uv run python -m v2.ingest
+
+      - name: Commit new Parquet partitions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add v2/data/
+          if git diff --cached --quiet; then
+            echo "No new holdings partitions to commit."
+            exit 0
+          fi
+          git commit -m "v2(data): ingest daily ETF holdings"
+          git pull --rebase origin master
+          git push origin master

@@ -8,4 +8,6 @@ dependencies = [
     "gspread>=6.2.1",
     "pandas>=2.3.3",
     "plotly>=6.5.2",
+    "pyarrow>=26.0.1",
+    "requests>=2.32.5",
 ]
