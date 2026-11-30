@@ -239,16 +239,20 @@
     const tooltipText = isDark ? "#f1f5f9" : "#0f172a";
 
     const echartsSeries = orderedSeries.map((s) => {
+      const isSelected = state.highlightedName && s.name === state.highlightedName;
       const isDimmed = state.highlightedName && s.name !== state.highlightedName;
       return {
         name: s.name,
         type: "bar",
         stack: "exposure",
         barMaxWidth: 28,
-        emphasis: { focus: "series" },
+        cursor: s.secIdx >= 0 ? "pointer" : "default",
+        emphasis: { focus: state.highlightedName ? "none" : "series" },
         itemStyle: {
           color: s.color,
-          opacity: isDimmed ? 0.16 : 1,
+          opacity: isDimmed ? 0.14 : 1,
+          borderColor: isSelected ? (isDark ? "#ffffff" : "#0f172a") : "transparent",
+          borderWidth: isSelected ? 1 : 0,
         },
         data: s.values.map((v) => (Math.abs(v) < 0.005 ? 0 : Number(v.toFixed(2)))),
       };
@@ -334,11 +338,40 @@
     if (!chart) {
       chart = echarts.init($("exposure-chart"), null, { renderer: "canvas" });
       chart.on("click", (params) => {
-        if (params && params.name) {
-          const idx = payload.dates.indexOf(params.name);
+        const currentPayload = state.cache[state.ticker];
+        if (!currentPayload || !params) return;
+
+        if (params.name) {
+          const idx = currentPayload.dates.indexOf(params.name);
           if (idx !== -1) {
             state.selectedDateIdx = idx;
-            renderDayBreakdown(payload);
+          }
+        }
+
+        if (
+          params.seriesName &&
+          params.seriesName !== "Other (Long <2%)" &&
+          params.seriesName !== "Other (Short <2%)"
+        ) {
+          state.highlightedName =
+            state.highlightedName === params.seriesName ? null : params.seriesName;
+        }
+
+        updateHighlightBar();
+        renderChart(currentPayload);
+        renderDayBreakdown(currentPayload);
+        renderMovers(currentPayload);
+      });
+
+      chart.getZr().on("click", (ev) => {
+        if (!ev.target && state.highlightedName) {
+          const currentPayload = state.cache[state.ticker];
+          state.highlightedName = null;
+          if (currentPayload) {
+            updateHighlightBar();
+            renderChart(currentPayload);
+            renderDayBreakdown(currentPayload);
+            renderMovers(currentPayload);
           }
         }
       });
@@ -367,6 +400,13 @@
 
     const limit = state.expandBreakdown ? entries.length : isMobile() ? 8 : 12;
     const visible = entries.slice(0, limit);
+    if (
+      state.highlightedName &&
+      !visible.some((e) => e.name === state.highlightedName)
+    ) {
+      const match = entries.find((e) => e.name === state.highlightedName);
+      if (match) visible.unshift(match);
+    }
 
     for (const e of visible) {
       const row = document.createElement("div");
