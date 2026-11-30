@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <title>HF Positions — Daily ETF Exposure</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">HF Positions</span>
+        <span id="as-of-badge" class="badge">Loading…</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="segmented" role="tablist" aria-label="ETF Ticker">
+          <button class="seg-btn active" data-ticker="hfgm" role="tab" aria-selected="true">HFGM</button>
+          <button class="seg-btn" data-ticker="hfeq" role="tab" aria-selected="false">HFEQ</button>
+        </div>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle color theme">
+          <span id="theme-icon" aria-hidden="true">◐</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Fund summary">
+      <div class="kpi-card">
+        <span class="kpi-label">Net Assets (AUM)</span>
+        <span id="kpi-aum" class="kpi-value">—</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Gross Exposure</span>
+        <span id="kpi-gross" class="kpi-value">—</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Net Exposure</span>
+        <span id="kpi-net" class="kpi-value">—</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Positions</span>
+        <span id="kpi-count" class="kpi-value">—</span>
+      </div>
+    </section>
+
+    <!-- Global Controls -->
+    <section class="toolbar" aria-label="Display filters">
+      <div class="segmented segmented-sm" role="group" aria-label="Metric">
+        <button class="seg-btn active" data-metric="nav">% NAV</button>
+        <button class="seg-btn" data-metric="norm">Norm %</button>
+      </div>
+      <button id="toggle-cash" class="pill-toggle active" type="button" aria-pressed="true">
+        Exclude Cash
+      </button>
+      <button id="toggle-group" class="pill-toggle active" type="button" aria-pressed="true">
+        Group &lt;2%
+      </button>
+    </section>
+
+    <!-- Stacked Exposure Chart Card -->
+    <section class="card" aria-labelledby="chart-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="chart-heading" class="card-title">Stacked Exposure</h2>
+          <p id="chart-subtitle" class="card-subtitle">Tap any bar to inspect positions · tap a position to highlight</p>
+        </div>
+        <div class="range-pills" role="group" aria-label="Date range">
+          <button class="range-btn" data-range="1W">1W</button>
+          <button class="range-btn" data-range="1M">1M</button>
+          <button class="range-btn" data-range="3M">3M</button>
+          <button class="range-btn" data-range="YTD">YTD</button>
+          <button class="range-btn" data-range="ALL">All</button>
+        </div>
+      </div>
+
+      <div id="highlight-bar" class="highlight-bar hidden">
+        <span class="highlight-text">Highlighting: <strong id="highlight-name"></strong></span>
+        <button id="clear-highlight" class="link-btn" type="button">Clear</button>
+      </div>
+
+      <div id="exposure-chart" class="chart-canvas" role="img" aria-label="Stacked exposure chart"></div>
+
+      <!-- Selected Day Breakdown (replaces cramped mobile side-legend) -->
+      <div class="day-breakdown">
+        <div class="breakdown-header">
+          <span id="breakdown-title" class="breakdown-title">Latest Day Breakdown</span>
+          <span id="breakdown-summary" class="breakdown-summary"></span>
+        </div>
+        <div id="breakdown-list" class="breakdown-list"></div>
+        <button id="breakdown-expand" class="expand-btn hidden" type="button">Show all positions</button>
+      </div>
+    </section>
+
+    <!-- Biggest Movers Card -->
+    <section class="card" aria-labelledby="movers-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="movers-heading" class="card-title">Biggest Movers</h2>
+          <p id="movers-subtitle" class="card-subtitle">Largest position weight shifts</p>
+        </div>
+        <div class="segmented segmented-sm" role="group" aria-label="Mover lookback">
+          <button class="seg-btn active" data-lookback="1">1D</button>
+          <button class="seg-btn" data-lookback="5">1W</button>
+        </div>
+      </div>
+
+      <div id="movers-list" class="movers-list"></div>
+      <button id="movers-expand" class="expand-btn hidden" type="button">Show all changes</button>
+    </section>
+
+    <footer class="footer">
+      <span>Source: Unlimited ETFs daily holdings · Futures contracts merged across rolls</span>
+    </footer>
+  </main>
+</body>
+</html>

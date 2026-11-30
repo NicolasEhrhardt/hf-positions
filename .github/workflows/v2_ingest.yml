@@ -1,20 +1,28 @@
-name: V2 Daily Holdings Ingest
+name: V2 Daily Holdings Ingest & Deploy
 
 on:
   schedule:
     # 01:00 UTC daily (after US market close / issuer CSV refresh)
     - cron: '0 1 * * *'
+  push:
+    branches: [master]
+    paths:
+      - 'v2/web/**'
+      - 'v2/build_site.py'
+      - 'v2/config.py'
+      - 'v2/schema.py'
+      - '.github/workflows/v2_ingest.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: v2-ingest
+  group: v2-ingest-deploy
   cancel-in-progress: false
 
 jobs:
-  ingest:
+  ingest-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,3 +48,12 @@ jobs:
           git commit -m "v2(data): ingest daily ETF holdings"
           git pull --rebase origin master
           git push origin master
+
+      - name: Build static site
+        run: uv run python -m v2.build_site
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./v2/site

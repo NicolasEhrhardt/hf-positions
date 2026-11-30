@@ -1,8 +1,7 @@
-name: Daily Build
+name: Daily Build (Legacy - Manual Only)
 
 on:
-  schedule:
-    - cron: '0 0 * * *'
+  # Replaced by v2_ingest.yml; kept for manual fallback only
   workflow_dispatch:
 
 permissions:
